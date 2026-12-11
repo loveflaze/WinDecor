@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -18,3 +21,11 @@ jobs:
         with:
           name: WinDecor
           path: publish/WinDecor.exe
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest publish/WinDecor.exe --target "$GITHUB_SHA" --title "WinDecor — последняя сборка" --notes "Автоматическая сборка из ветки main ($GITHUB_SHA). Скачайте WinDecor.exe ниже и запустите."
